@@ -1,137 +1,60 @@
-# 🏥 DocuGuard - Medical Document Verification System
+# MedVerify AI - Backend
 
-AI-powered platform for detecting forged medical documents and deepfakes in healthcare settings.
+Backend API server for MedVerify AI medical document fraud detection system.
 
-## 🎯 Overview
+## Features
 
-DocuGuard helps healthcare professionals verify the authenticity of medical documents using advanced AI analysis. The system detects pixel-level tampering, deepfake faces, and metadata inconsistencies to prevent fraud.
+- Document analysis (deepfake detection, pixel tampering, metadata verification)
+- AI Agent powered by Supervity AI
+- PDF report generation
+- SQLite database for results storage
 
-## ✨ Features
+## Tech Stack
 
-- **Document Analysis** - Multi-layer forensic analysis
-  - Pixel tampering detection
-  - DeepFake face detection
-  - Metadata integrity verification
-  
-- **Visual Detection** - Highlighted suspicious regions with heatmap overlay
+- **Runtime**: Bun
+- **Framework**: Elysia
+- **AI**: Anthropic Claude API + Supervity AI
+- **Image Processing**: Sharp
+- **Database**: SQLite
 
-- **Trust Score** - Color-coded authenticity score (0-100%)
+## Setup
 
-- **AI Assistant** - Context-aware chat for explaining results and providing recommendations
-
-- **Professional UI** - Clean, hospital-grade interface
-
-## 🚀 Quick Start
-
-### Prerequisites
-- [Bun](https://bun.sh) runtime
-- Anthropic API key (for document analysis)
-
-### Installation
-
+1. Install dependencies:
 ```bash
-# Clone repository
-git clone <your-repo-url>
-cd deepfake-detector
-
-# Install dependencies
 bun install
+```
 
-# Configure environment
-cp .env.example .env
-# Add your ANTHROPIC_API_KEY to .env
+2. Configure environment variables in `.env`:
+```env
+ANTHROPIC_API_KEY=your_claude_api_key
+SUPERVITY_TOKEN=your_supervity_token
+SUPERVITY_WORKFLOW_ID=019d8044-3169-7000-9398-bb49cfac68b3
+```
 
-# Build and run
-bun run build
+3. Start the server:
+```bash
 bun run dev
 ```
 
-Open http://localhost:3000
+Server runs on `http://localhost:3000`
 
-## 🛠️ Tech Stack
+## API Endpoints
 
-**Frontend**
-- React 19 + TypeScript
-- Framer Motion (animations)
-- Tailwind CSS (styling)
+- `POST /analyze` - Analyze uploaded document
+- `POST /agent` - AI chat assistant
+- `GET /report/:id` - Generate PDF report
+- `GET /health` - Health check
 
-**Backend**
-- Bun (runtime)
-- Elysia (framework)
-- Claude API (document analysis)
-
-**AI Agent**
-- Local rule-based logic
-- Context-aware responses
-- Instant recommendations
-
-## 📖 Usage
-
-1. **Upload Document** - Drag & drop or browse for PDF/image
-2. **Wait for Analysis** - AI processes the document
-3. **Review Results** - Check trust score and findings
-4. **Use AI Chat** - Ask questions or get recommendations
-
-## 🤖 AI Assistant
-
-The built-in AI assistant provides:
-- Detailed explanations of analysis results
-- Risk assessment and threat identification
-- Actionable recommendations based on findings
-- Context-aware responses
-
-**Quick Actions:**
-- 📊 Explain Results
-- ⚠️ Show Risks
-- 💡 Next Steps
-
-## 🔒 Security
-
-- Environment variables for API keys
-- No hardcoded secrets
-- Proper `.gitignore` configuration
-- Local AI agent (no external dependencies)
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-deepfake-detector/
-├── frontend/           # React UI
-│   ├── components/    # UI components
-│   └── App.tsx        # Main application
-├── src/               # Backend
-│   ├── routes/       # API endpoints
-│   ├── services/     # Business logic
-│   └── db/           # Database
-├── .env              # Environment variables (not in git)
-└── package.json      # Dependencies
+backend/
+├── src/
+│   ├── db/          # Database setup
+│   ├── routes/      # API routes
+│   ├── services/    # Business logic
+│   └── server.ts    # Main server
+├── uploads/         # Uploaded files
+├── index.ts         # Entry point
+└── .env            # Environment variables
 ```
-
-## 🎬 Demo
-
-See `DEMO_SCRIPT.md` for detailed demo instructions.
-
-## 📚 Documentation
-
-- `QUICK_START.md` - Fast setup guide
-- `DEMO_SCRIPT.md` - Demo presentation guide
-- `AI_AGENT_GUIDE.md` - AI chat documentation
-- `SECURITY_CLEANUP.md` - Security details
-
-## 🤝 Contributing
-
-This is a hackathon project. For production use, additional testing and validation would be required.
-
-## 📄 License
-
-MIT License - See LICENSE file for details
-
-## 🏆 Built For
-
-Healthcare fraud prevention and medical document verification.
-
----
-
-**Status:** Production-ready prototype  
-**Demo:** Ready for presentation  
-**Security:** All secrets removed  

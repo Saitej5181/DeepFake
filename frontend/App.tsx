@@ -5,12 +5,16 @@ import TrustScore from "./components/TrustScore";
 import Heatmap from "./components/Heatmap";
 import AIChat from "./components/AIChat";
 import LandingAnimation from "./components/LandingAnimation";
+import MedVerifyAI from "./components/MedVerifyAI";
+
+type ViewMode = "docguard" | "medverify";
 
 export default function App() {
   const [showLanding, setShowLanding] = useState(true);
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>("docguard");
 
   const analyze = async (f: File) => {
     setFile(f); 
@@ -37,6 +41,11 @@ export default function App() {
   // Show landing animation on first load
   if (showLanding) {
     return <LandingAnimation onComplete={() => setShowLanding(false)} />;
+  }
+
+  // Show MedVerify interface
+  if (viewMode === "medverify") {
+    return <MedVerifyAI />;
   }
 
   return (
@@ -98,6 +107,30 @@ export default function App() {
             <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
               MedVerify AI
             </h1>
+            
+            {/* View Mode Toggle */}
+            <div className="flex items-center gap-2 ml-6">
+              <button
+                onClick={() => setViewMode("docguard" as ViewMode)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  (viewMode as string) === "docguard"
+                    ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                DocGuard
+              </button>
+              <button
+                onClick={() => setViewMode("medverify" as ViewMode)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                  (viewMode as string) === "medverify"
+                    ? "bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                    : "text-gray-400 hover:text-white"
+                }`}
+              >
+                MedVerify
+              </button>
+            </div>
           </div>
 
           <div className="flex items-center gap-4">
