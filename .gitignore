@@ -1,40 +1,57 @@
-# dependencies (bun install)
-node_modules
-
-# output
-out
-dist
-*.tgz
-
-# code coverage
-coverage
-*.lcov
-
-# logs
-logs
-_.log
-report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
-
-# dotenv environment variable files
+# Environment variables
 .env
-.env.development.local
-.env.test.local
-.env.production.local
 .env.local
+.env.*.local
 
-# caches
-.eslintcache
-.cache
-*.tsbuildinfo
+# Dependencies
+node_modules/
+bun.lockb
 
-# IntelliJ based IDEs
-.idea
+# Build outputs
+dist/
+build/
+public/main.js
+public/index.html
+public/index.css
 
-# Finder (MacOS) folder config
-.DS_Store
-
-# Uploaded user files — do not commit
-uploads/
-
-# SQLite database — do not commit
+# Database
 *.db
+*.sqlite
+results.db
+
+# Uploads
+uploads/
+*.jpg
+*.png
+*.pdf
+*.mp4
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python (if any)
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+venv/
+env/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/

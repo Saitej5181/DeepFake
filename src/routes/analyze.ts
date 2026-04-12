@@ -39,9 +39,13 @@ export const analyzeRoute = new Elysia()
       id, filename: file.name, trustScore, verdict,
       pixelTamper, deepfakeFace, metadataFlags,
       suspiciousRegions,
+      reportPath: "",
       analyzedAt: new Date().toISOString()
     };
     saveResult(id, file.name, trustScore, verdict, result);
+
+    // Clean up temporary normalized image
+    try { fs.unlinkSync(imagePath); } catch { /* best-effort */ }
 
     return result;
   });

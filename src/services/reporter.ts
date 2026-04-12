@@ -26,7 +26,7 @@ export function generateReport(result: AnalysisResult): Promise<string> {
     doc.moveDown();
 
     // Verdict and Score
-    const color = result.trustScore >= 75 ? "green" : result.trustScore >= 45 ? "orange" : "red";
+    const color = result.trustScore >= 75 ? "#16a34a" : result.trustScore >= 45 ? "#ea580c" : "#dc2626";
     doc.fontSize(16).fillColor(color).text(`Verdict: ${result.verdict} (Score: ${result.trustScore}/100)`, { align: "center" });
     doc.fillColor("black");
     doc.moveDown(2);

@@ -1,169 +1,137 @@
-# 🛡️ DocuGuard — Document Fraud Detection Portal
+# 🏥 DocuGuard - Medical Document Verification System
 
-A multi-layered AI-powered document fraud detection system for Aadhaar cards, medical certificates, lab reports, and other official Indian documents.
+AI-powered platform for detecting forged medical documents and deepfakes in healthcare settings.
 
-Built for **CodeQuest 2026** — powered by Claude AI Vision API.
+## 🎯 Overview
 
----
+DocuGuard helps healthcare professionals verify the authenticity of medical documents using advanced AI analysis. The system detects pixel-level tampering, deepfake faces, and metadata inconsistencies to prevent fraud.
 
-## 🔍 How It Works
+## ✨ Features
 
-A sophisticated forger might fool one detection layer — but fooling **all three simultaneously** is nearly impossible.
+- **Document Analysis** - Multi-layer forensic analysis
+  - Pixel tampering detection
+  - DeepFake face detection
+  - Metadata integrity verification
+  
+- **Visual Detection** - Highlighted suspicious regions with heatmap overlay
 
-| Layer | What it catches | Who it stops |
-|-------|----------------|--------------|
-| **Pixel Tampering** | JPEG artifact inconsistencies, cloning, splicing | The Photoshop forger |
-| **DeepFake Face Scan** | GAN artifacts, facial boundary blurring, AI-generated photos | The AI face-swap attacker |
-| **Metadata Forensics** | Format violations, template mismatches, hidden data trails | Document-from-scratch builders |
+- **Trust Score** - Color-coded authenticity score (0-100%)
 
-The final **Trust Score** is a weighted combination of all three layers — making it far more robust than single-layer tools.
+- **AI Assistant** - Context-aware chat for explaining results and providing recommendations
 
----
+- **Professional UI** - Clean, hospital-grade interface
 
-## 🚀 Tech Stack
+## 🚀 Quick Start
 
-- **Backend**: [Bun.js](https://bun.sh) + [Elysia.js](https://elysiajs.com)
-- **AI**: [Claude Sonnet](https://www.anthropic.com/) Vision API (multi-modal document analysis)
-- **Frontend**: React + TypeScript + Tailwind CSS + Framer Motion
-- **Database**: SQLite (via `bun:sqlite`)
+### Prerequisites
+- [Bun](https://bun.sh) runtime
+- Anthropic API key (for document analysis)
 
----
-
-## 📦 Prerequisites
-
-Make sure you have the following installed:
-
-- [Bun](https://bun.sh) `v1.3+` → [Install Guide](https://bun.sh/docs/installation)
-- An **Anthropic API key** → [Get one here](https://console.anthropic.com/)
-
----
-
-## 🛠️ How to Clone & Run
-
-### 1. Clone the Repository
+### Installation
 
 ```bash
-git clone https://github.com/Saitej5181/DeepFake.git
-cd DeepFake
-```
+# Clone repository
+git clone <your-repo-url>
+cd deepfake-detector
 
-### 2. Install Dependencies
-
-```bash
+# Install dependencies
 bun install
-```
 
-### 3. Configure Environment Variables
-
-Copy the example env file and add your API key:
-
-```bash
+# Configure environment
 cp .env.example .env
+# Add your ANTHROPIC_API_KEY to .env
+
+# Build and run
+bun run build
+bun run dev
 ```
 
-Then open `.env` and replace the placeholder:
+Open http://localhost:3000
 
-```env
-ANTHROPIC_API_KEY=your_real_anthropic_api_key_here
-```
+## 🛠️ Tech Stack
 
-> ⚠️ Never commit your `.env` file. It is already listed in `.gitignore`.
+**Frontend**
+- React 19 + TypeScript
+- Framer Motion (animations)
+- Tailwind CSS (styling)
 
-### 4. Build the Frontend
+**Backend**
+- Bun (runtime)
+- Elysia (framework)
+- Claude API (document analysis)
 
-```bash
-bun run build.ts
-```
+**AI Agent**
+- Local rule-based logic
+- Context-aware responses
+- Instant recommendations
 
-### 5. Start the Server
+## 📖 Usage
 
-```bash
-bun run index.ts
-```
+1. **Upload Document** - Drag & drop or browse for PDF/image
+2. **Wait for Analysis** - AI processes the document
+3. **Review Results** - Check trust score and findings
+4. **Use AI Chat** - Ask questions or get recommendations
 
-### 6. Open the App
+## 🤖 AI Assistant
 
-Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+The built-in AI assistant provides:
+- Detailed explanations of analysis results
+- Risk assessment and threat identification
+- Actionable recommendations based on findings
+- Context-aware responses
 
----
+**Quick Actions:**
+- 📊 Explain Results
+- ⚠️ Show Risks
+- 💡 Next Steps
+
+## 🔒 Security
+
+- Environment variables for API keys
+- No hardcoded secrets
+- Proper `.gitignore` configuration
+- Local AI agent (no external dependencies)
 
 ## 📁 Project Structure
 
 ```
 deepfake-detector/
-├── src/
-│   ├── server.ts            # Elysia server entry point
-│   ├── routes/
-│   │   ├── analyze.ts       # POST /analyze — runs all 3 detection layers
-│   │   └── report.ts        # GET /report/:id — fetch saved audit report
-│   ├── services/
-│   │   ├── claude.ts        # Claude Vision API calls (3 layers)
-│   │   ├── parser.ts        # PDF/image normalizer
-│   │   ├── scorer.ts        # Weighted trust score calculator
-│   │   └── reporter.ts      # Audit report generator
-│   ├── db/
-│   │   └── database.ts      # SQLite result storage
-│   └── types.ts             # Shared TypeScript types
-├── frontend/
-│   ├── App.tsx              # Main React application
-│   ├── index.html           # HTML entry point
-│   ├── index.css            # Global styles
-│   ├── main.tsx             # React DOM root
-│   └── components/
-│       ├── Upload.tsx       # Drag-and-drop document uploader
-│       ├── TrustScore.tsx   # Animated trust score ring + layer bars
-│       ├── Heatmap.tsx      # Side-by-side document tampering heatmap
-│       └── Report.tsx       # Downloadable PDF audit report
-├── uploads/                 # Uploaded files (gitignored)
-├── public/                  # Built frontend assets
-├── .env                     # API keys (gitignored — never commit)
-├── .env.example             # Template for environment variables
-├── build.ts                 # Frontend build script
-├── bun.lock                 # Bun lockfile
-└── package.json
+├── frontend/           # React UI
+│   ├── components/    # UI components
+│   └── App.tsx        # Main application
+├── src/               # Backend
+│   ├── routes/       # API endpoints
+│   ├── services/     # Business logic
+│   └── db/           # Database
+├── .env              # Environment variables (not in git)
+└── package.json      # Dependencies
 ```
 
----
+## 🎬 Demo
 
-## 🌐 API Endpoints
+See `DEMO_SCRIPT.md` for detailed demo instructions.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `POST` | `/analyze` | Upload a document for fraud analysis |
-| `GET` | `/report/:id` | Retrieve a saved analysis result |
-| `GET` | `/health` | Health check |
+## 📚 Documentation
 
-### Example Request
-
-```bash
-curl -X POST http://localhost:3000/analyze \
-  -F "file=@my_aadhaar.jpg"
-```
-
-### Example Response
-
-```json
-{
-  "id": "uuid",
-  "filename": "my_aadhaar.jpg",
-  "trustScore": 82,
-  "verdict": "Likely Genuine",
-  "pixelTamper": { "score": 88, "confidence": 0.91, "flags": [], "summary": "..." },
-  "deepfakeFace": { "score": 76, "confidence": 0.85, "flags": ["..."], "summary": "..." },
-  "metadataFlags": { "score": 94, "confidence": 0.95, "flags": [], "summary": "..." },
-  "suspiciousRegions": [],
-  "analyzedAt": "2026-04-10T14:30:00.000Z"
-}
-```
-
----
+- `QUICK_START.md` - Fast setup guide
+- `DEMO_SCRIPT.md` - Demo presentation guide
+- `AI_AGENT_GUIDE.md` - AI chat documentation
+- `SECURITY_CLEANUP.md` - Security details
 
 ## 🤝 Contributing
 
-Pull requests are welcome! For major changes, please open an issue first.
-
----
+This is a hackathon project. For production use, additional testing and validation would be required.
 
 ## 📄 License
 
-MIT
+MIT License - See LICENSE file for details
+
+## 🏆 Built For
+
+Healthcare fraud prevention and medical document verification.
+
+---
+
+**Status:** Production-ready prototype  
+**Demo:** Ready for presentation  
+**Security:** All secrets removed  

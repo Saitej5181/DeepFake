@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { LayerResult } from "../types";
 import fs from "fs";
+import path from "path";
 
 const client = new Anthropic({ apiKey: Bun.env.ANTHROPIC_API_KEY });
 
@@ -8,9 +9,17 @@ function toBase64(imagePath: string): string {
   return Buffer.from(fs.readFileSync(imagePath)).toString("base64");
 }
 
+function getMediaType(imagePath: string): "image/jpeg" | "image/png" | "image/gif" | "image/webp" {
+  const ext = path.extname(imagePath).toLowerCase();
+  if (ext === ".png") return "image/png";
+  if (ext === ".gif") return "image/gif";
+  if (ext === ".webp") return "image/webp";
+  return "image/jpeg";
+}
+
 export async function analyzePixelTampering(imagePath: string): Promise<LayerResult> {
   const response = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-3-5-sonnet-20241022",
     max_tokens: 600,
     messages: [{
       role: "user",
@@ -27,7 +36,7 @@ export async function analyzePixelTampering(imagePath: string): Promise<LayerRes
 
 export async function analyzeDeepFakeFace(imagePath: string): Promise<LayerResult> {
   const response = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-3-5-sonnet-20241022",
     max_tokens: 600,
     messages: [{
       role: "user",
@@ -44,7 +53,7 @@ export async function analyzeDeepFakeFace(imagePath: string): Promise<LayerResul
 
 export async function analyzeMetadata(imagePath: string, metaInfo: string): Promise<LayerResult> {
   const response = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: "claude-3-5-sonnet-20241022",
     max_tokens: 600,
     messages: [{
       role: "user",

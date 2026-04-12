@@ -1,10 +1,13 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Upload from "./components/Upload";
 import TrustScore from "./components/TrustScore";
 import Heatmap from "./components/Heatmap";
+import AIChat from "./components/AIChat";
+import LandingAnimation from "./components/LandingAnimation";
 
 export default function App() {
+  const [showLanding, setShowLanding] = useState(true);
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
@@ -31,154 +34,235 @@ export default function App() {
     setFile(null);
   }
 
+  // Show landing animation on first load
+  if (showLanding) {
+    return <LandingAnimation onComplete={() => setShowLanding(false)} />;
+  }
+
   return (
-    <div className="flex h-screen w-full bg-slate-50 font-sans text-slate-900">
-      {/* Sidebar Navigation */}
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col pt-6 flex-shrink-0">
-        <div className="px-6 mb-8 flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-lg">
-            DF
+    <div className="flex h-screen w-full bg-gradient-to-br from-[#0B1220] via-[#0F1729] to-[#0B1220] font-sans text-white overflow-hidden">
+      {/* Sidebar */}
+      <aside className="w-20 glass-strong flex flex-col items-center py-6 border-r border-white/10">
+        <div className="mb-12">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center glow-blue">
+            <span className="material-symbols-outlined text-white text-2xl">verified</span>
           </div>
-          <h1 className="text-xl font-bold text-slate-800">DocuGuard</h1>
         </div>
-        <nav className="flex-1 space-y-1 px-4">
-          <div className="cursor-pointer bg-blue-50 text-blue-700 font-medium py-2.5 px-4 rounded-lg flex items-center gap-3">
-            <span className="material-symbols-outlined text-xl">dashboard</span>
-            <span>Dashboard</span>
-          </div>
-          <div className="cursor-pointer text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium py-2.5 px-4 rounded-lg flex items-center gap-3 transition-colors">
-            <span className="material-symbols-outlined text-xl">database</span>
-            <span>Database</span>
-          </div>
-          <div className="cursor-pointer text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium py-2.5 px-4 rounded-lg flex items-center gap-3 transition-colors">
-            <span className="material-symbols-outlined text-xl">inventory_2</span>
-            <span>Archive</span>
-          </div>
-          <div className="cursor-pointer text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium py-2.5 px-4 rounded-lg flex items-center gap-3 transition-colors">
-            <span className="material-symbols-outlined text-xl">settings</span>
-            <span>Settings</span>
-          </div>
+
+        <nav className="flex-1 flex flex-col gap-4">
+          <motion.div 
+            className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center cursor-pointer glow-blue"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <span className="material-symbols-outlined text-blue-400">dashboard</span>
+          </motion.div>
+          <motion.div 
+            className="w-12 h-12 rounded-xl glass flex items-center justify-center cursor-pointer hover:bg-white/5"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <span className="material-symbols-outlined text-gray-400">description</span>
+          </motion.div>
+          <motion.div 
+            className="w-12 h-12 rounded-xl glass flex items-center justify-center cursor-pointer hover:bg-white/5"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <span className="material-symbols-outlined text-gray-400">face</span>
+          </motion.div>
+          <motion.div 
+            className="w-12 h-12 rounded-xl glass flex items-center justify-center cursor-pointer hover:bg-white/5"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <span className="material-symbols-outlined text-gray-400">assessment</span>
+          </motion.div>
         </nav>
-        <div className="p-4 border-t border-slate-100">
-          <button onClick={reset} className="w-full bg-primary hover:bg-primary-dark text-white font-medium py-2.5 rounded-lg flex items-center justify-center gap-2 transition-colors">
-            <span className="material-symbols-outlined text-[20px]">add</span>
-            {result ? "New Scan" : "Initialize"}
-          </button>
-        </div>
+
+        <motion.button
+          onClick={reset}
+          className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center cursor-pointer glow-blue"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <span className="material-symbols-outlined text-white">add</span>
+        </motion.button>
       </aside>
 
-      {/* Main Viewport */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
-        {/* Top App Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 flex justify-between items-center px-8 z-10 flex-shrink-0">
-          <div className="flex items-center gap-6">
-            <h2 className="text-lg font-semibold text-slate-800">Authentication Portal</h2>
-            <div className="hidden lg:flex items-center gap-4 text-xs font-medium bg-slate-100 px-3 py-1.5 rounded-full text-slate-600">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-success"></span> System Online
-              </span>
-              <span className="text-slate-300">|</span>
-              <span>
-                Threat Level: {result ? (result.trustScore < 50 ? <span className="text-danger font-semibold">High</span> : result.trustScore < 80 ? <span className="text-warning font-semibold">Medium</span> : <span className="text-success font-semibold">Low</span>) : 'Idle'}
-              </span>
-            </div>
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col overflow-hidden">
+        {/* Top Bar */}
+        <header className="h-20 glass-strong border-b border-white/10 flex items-center justify-between px-8">
+          <div className="flex items-center gap-4">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+              MedVerify AI
+            </h1>
           </div>
-          <div className="flex items-center gap-5">
-            <div className="text-slate-400 hover:text-slate-600 cursor-pointer transition-colors">
-              <span className="material-symbols-outlined">notifications</span>
+
+          <div className="flex items-center gap-4">
+            <div className="text-sm text-gray-400">
+              {result && (
+                <span>
+                  Risk Level: <span className={`font-semibold ${
+                    result.trustScore < 50 ? 'text-red-400' : 
+                    result.trustScore < 80 ? 'text-yellow-400' : 
+                    'text-green-400'
+                  }`}>
+                    {result.trustScore < 50 ? 'High' : result.trustScore < 80 ? 'Medium' : 'Low'}
+                  </span>
+                </span>
+              )}
             </div>
-            <div className="w-9 h-9 rounded-full bg-slate-200 border border-slate-300 overflow-hidden">
-               <img alt="Analyst Profile" className="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDed4PxOtDh9nVMtuukYZTzsNii7aqlWUjZGBVjtNUZhtoyqroOH8mVdtOGhx_72Y9p-TJDHjiLBeBg_pvGWuhZY4lsrl9YSWwIZh6ACamPzcsWT2STzZ8jvunhUcMXQxC4bVxWhnkh7JkqR4Kc7ZOUtphoy-cITCdt1C9duclksjSblvhp865lbmjgxJONXfP--Bi56iQum3HbZVJbuWvynu2TSxNBpBq9SJ4xmF16QMfrzokV9zcV8tzyJOhkiiyGqDzKwezXyw8"/>
+            <div className="w-10 h-10 rounded-full glass flex items-center justify-center">
+              <span className="material-symbols-outlined text-gray-400">person</span>
             </div>
           </div>
         </header>
 
-        {/* Dashboard Content Grid */}
-        <section className="flex-1 overflow-y-auto p-8 content-start relative z-0">
+        {/* Content Area */}
+        <div className="flex-1 overflow-y-auto p-8">
           <AnimatePresence mode="wait">
             {!result ? (
               <motion.div 
                 key="upload"
-                className="w-full h-full flex justify-center items-center"
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="h-full flex items-center justify-center"
+                initial={{ opacity: 0 }} 
+                animate={{ opacity: 1 }} 
+                exit={{ opacity: 0 }}
               >
-                <div className="card max-w-2xl w-full">
+                <div className="w-full max-w-4xl">
                   <Upload onFile={analyze} loading={loading} />
                 </div>
               </motion.div>
             ) : (
               <motion.div 
-                key="dashboard"
-                className="max-w-6xl mx-auto w-full grid grid-cols-12 gap-6 pb-12"
-                initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
+                key="results"
+                className="max-w-7xl mx-auto"
+                initial={{ opacity: 0, y: 20 }} 
+                animate={{ opacity: 1, y: 0 }}
               >
-                {/* Header row for details */}
-                <div className="col-span-12 flex justify-between items-end mb-2">
-                  <div>
-                    <h3 className="text-2xl font-bold text-slate-800">Analysis Report</h3>
-                    <p className="text-slate-500 mt-1">File: <span className="font-medium text-slate-700">{result.filename}</span></p>
+                <div className="grid grid-cols-12 gap-6">
+                  {/* Main Content */}
+                  <div className="col-span-12 lg:col-span-8 space-y-6">
+                    {/* Document Viewer */}
+                    <Heatmap file={file!} regions={result.suspiciousRegions || []} />
+                    
+                    {/* AI Reasoning Engine */}
+                    <motion.div 
+                      className="glass-strong rounded-2xl p-6"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.2 }}
+                    >
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                          <span className="material-symbols-outlined text-cyan-400">psychology</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-white">AI Reasoning Engine</h3>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        {result.pixelTamper?.flags?.slice(0, 3).map((flag: string, idx: number) => (
+                          <motion.div 
+                            key={idx}
+                            className="flex items-start gap-3 p-4 glass rounded-xl"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.3 + idx * 0.1 }}
+                          >
+                            <span className="material-symbols-outlined text-yellow-400 text-xl">warning</span>
+                            <div className="flex-1">
+                              <p className="text-sm text-white font-medium typing">{flag}</p>
+                            </div>
+                          </motion.div>
+                        ))}
+                        
+                        {(!result.pixelTamper?.flags || result.pixelTamper.flags.length === 0) && (
+                          <motion.div 
+                            className="flex items-start gap-3 p-4 glass rounded-xl"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                          >
+                            <span className="material-symbols-outlined text-green-400 text-xl">check_circle</span>
+                            <p className="text-sm text-green-400 font-medium">No critical anomalies detected</p>
+                          </motion.div>
+                        )}
+                      </div>
+                    </motion.div>
                   </div>
-                  <button className="text-sm font-medium text-primary hover:text-primary-dark transition-colors flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[18px]">download</span>
-                    Export PDF
-                  </button>
-                </div>
 
-                {/* Main Visualizations */}
-                <div className="col-span-12 lg:col-span-8 space-y-6">
-                  <Heatmap file={file!} regions={result.suspiciousRegions || []} />
-                  
-                  {/* Summary Callout */}
-                  <div className={`p-4 rounded-xl border ${result.trustScore < 50 ? 'bg-red-50 border-red-200' : result.trustScore < 80 ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'}`}>
-                    <h4 className={`font-semibold ${result.trustScore < 50 ? 'text-red-800' : result.trustScore < 80 ? 'text-amber-800' : 'text-emerald-800'}`}>
-                      {result.trustScore < 50 ? 'Critical Finding: High Probability of Forgery' : result.trustScore < 80 ? 'Warning: Anomalies Detected' : 'Clear: No obvious signs of tampering passed limits.'}
-                    </h4>
-                    <p className={`text-sm mt-1 ${result.trustScore < 50 ? 'text-red-700' : result.trustScore < 80 ? 'text-amber-700' : 'text-emerald-700'}`}>
-                      Our system analyzed the file structure, metadata, and pixel distribution. Check the forensic timeline for step-by-step audit results.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Side Panel */}
-                <div className="col-span-12 lg:col-span-4 space-y-6">
-                  <TrustScore result={result} />
-                  
-                  {/* Clean Forensic Timeline */}
-                  <div className="card p-6">
-                    <h3 className="font-semibold text-slate-800 mb-5 flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[20px] text-slate-400">history</span>
-                      Forensic Audit Trail
-                    </h3>
-                    <div className="space-y-6 relative border-l-2 border-slate-100 ml-3">
-                      <div className="relative pl-6">
-                        <div className="absolute left-[-9px] top-1 w-4 h-4 rounded-full bg-success ring-4 ring-white"></div>
-                        <h4 className="text-sm font-semibold text-slate-700">File Ingestion</h4>
-                        <p className="text-xs text-slate-500 mt-1">Format analyzed. Origin confirmed.</p>
+                  {/* Sidebar */}
+                  <div className="col-span-12 lg:col-span-4 space-y-6">
+                    {/* Trust Score */}
+                    <TrustScore result={result} />
+                    
+                    {/* Analysis Steps */}
+                    <motion.div 
+                      className="glass-strong rounded-2xl p-6"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 }}
+                    >
+                      <h4 className="font-bold text-white mb-6 flex items-center gap-2">
+                        <span className="material-symbols-outlined text-cyan-400">timeline</span>
+                        Validation Steps
+                      </h4>
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                            <span className="material-symbols-outlined text-green-400 text-sm">check</span>
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-white">Metadata Analysis</p>
+                            <p className="text-xs text-gray-400">Complete</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-lg ${result.pixelTamper?.score > 70 ? 'bg-green-500/20' : 'bg-yellow-500/20'} flex items-center justify-center`}>
+                            <span className={`material-symbols-outlined ${result.pixelTamper?.score > 70 ? 'text-green-400' : 'text-yellow-400'} text-sm`}>
+                              {result.pixelTamper?.score > 70 ? 'check' : 'warning'}
+                            </span>
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-white">Visual Forensics</p>
+                            <p className="text-xs text-gray-400">{result.pixelTamper?.score}%</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-lg ${result.deepfakeFace?.score > 70 ? 'bg-green-500/20' : 'bg-yellow-500/20'} flex items-center justify-center`}>
+                            <span className={`material-symbols-outlined ${result.deepfakeFace?.score > 70 ? 'text-green-400' : 'text-yellow-400'} text-sm`}>
+                              {result.deepfakeFace?.score > 70 ? 'check' : 'warning'}
+                            </span>
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-white">Deep Learning Scan</p>
+                            <p className="text-xs text-gray-400">{result.deepfakeFace?.score}%</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-8 h-8 rounded-lg ${result.metadataFlags?.score > 70 ? 'bg-green-500/20' : 'bg-yellow-500/20'} flex items-center justify-center`}>
+                            <span className={`material-symbols-outlined ${result.metadataFlags?.score > 70 ? 'text-green-400' : 'text-yellow-400'} text-sm`}>
+                              {result.metadataFlags?.score > 70 ? 'check' : 'warning'}
+                            </span>
+                          </div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-white">Healthcare Validation</p>
+                            <p className="text-xs text-gray-400">{result.metadataFlags?.score}%</p>
+                          </div>
+                        </div>
                       </div>
-                      <div className="relative pl-6">
-                        <div className="absolute left-[-9px] top-1 w-4 h-4 rounded-full bg-primary ring-4 ring-white"></div>
-                        <h4 className="text-sm font-semibold text-slate-700">Pixel Tampering Checks</h4>
-                        <p className="text-xs text-slate-500 mt-1">Score: {result.pixelTamper?.score}</p>
-                      </div>
-                      <div className="relative pl-6">
-                        <div className={`absolute left-[-9px] top-1 w-4 h-4 rounded-full ${result.deepfakeFace?.score > 80 ? 'bg-success' : 'bg-warning'} ring-4 ring-white`}></div>
-                        <h4 className="text-sm font-semibold text-slate-700">DeepFake Face Scan</h4>
-                        <p className="text-xs text-slate-500 mt-1">Score: {result.deepfakeFace?.score}</p>
-                      </div>
-                      <div className="relative pl-6">
-                        <div className={`absolute left-[-9px] top-1 w-4 h-4 rounded-full ${result.metadataFlags?.score > 80 ? 'bg-success' : 'bg-warning'} ring-4 ring-white`}></div>
-                        <h4 className="text-sm font-semibold text-slate-700">Metadata Forensics</h4>
-                        <p className="text-xs text-slate-500 mt-1">Score: {result.metadataFlags?.score}</p>
-                      </div>
-                    </div>
+                    </motion.div>
                   </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </section>
+        </div>
       </main>
+
+      {/* AI Chat */}
+      <AIChat result={result} />
     </div>
   );
 }
-

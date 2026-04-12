@@ -13,7 +13,7 @@ db.run(`CREATE TABLE IF NOT EXISTS analyses (
 
 export function saveResult(id: string, filename: string, score: number, verdict: string, result: object) {
   db.run(
-    `INSERT INTO analyses (id,filename,trust_score,verdict,result_json) VALUES (?,?,?,?,?)`,
+    `INSERT OR REPLACE INTO analyses (id,filename,trust_score,verdict,result_json) VALUES (?,?,?,?,?)`,
     [id, filename, score, verdict, JSON.stringify(result)]
   );
 }
